@@ -1062,7 +1062,11 @@ const GS=GAS||API.startsWith("https://");
 let voice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>v.lang==="it-IT")||vs.find(v=>v.lang&&v.lang.startsWith("it"))||null}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-function say(t,slow,pitch){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="it-IT";if(voice)u.voice=voice;u.rate=slow?0.55:rate;if(pitch)u.pitch=pitch;speechSynthesis.speak(u)}catch(e){toast("Tu navegador no permite audio aquí.")}}
+function say(t,slow,pitch){try{speechSynthesis.cancel();const mk=(x,r)=>{const u=new SpeechSynthesisUtterance(x);u.lang="it-IT";if(voice)u.voice=voice;u.rate=r;if(pitch)u.pitch=pitch;return u};
+  if(!slow){speechSynthesis.speak(mk(t,rate));return}
+  const ws=String(t).split(/\s+/).filter(Boolean);
+  if(ws.length<2||ws.length>14){speechSynthesis.speak(mk(t,0.35));return}
+  ws.forEach(w=>speechSynthesis.speak(mk(w,0.45)))}catch(e){toast("Tu navegador no permite audio aquí.")}}
 const esc=s=>s.replace(/'/g,"\\'");
 const spk=(t,ic="🔊")=>`<button class="spk" title="Escuchar" onclick="say('${esc(t)}')">${ic}</button>`;
 const spkS=t=>`<button class="spk" title="Lento" onclick="say('${esc(t)}',1)">🐢</button>`;
