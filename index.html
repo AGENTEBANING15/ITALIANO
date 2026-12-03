@@ -302,14 +302,18 @@ const GX={
 10:{cap:"Stare + gerundio = estar + -ando / -iendo",head:["","stare","Ejemplo"],rows:[["io","sto","sto lavorando"],["tu","stai","stai mangiando"],["lui / lei","sta","sta leggendo"],["noi","stiamo","stiamo dormendo"],["voi","state","state facendo"],["loro","stanno","stanno uscendo"]]},
 14:{cap:"Participios irregulares frecuentes",head:["Infinitivo","Participio","Ejemplo"],rows:[["fare","fatto","ho fatto"],["vedere","visto","ho visto"],["prendere","preso","ho preso"],["leggere","letto","ho letto"],["scrivere","scritto","ho scritto"],["dire","detto","ho detto"],["aprire","aperto","ho aperto"],["bere","bevuto","ho bevuto"]]}
 };
-function pron(w){let s=w.toLowerCase();
-  s=s.replace(/(^|[^cg])h/g,"$1").replace(/sch/g,"sk").replace(/sci([aou])/g,"sh$1").replace(/sc([eièé])/g,"sh$1")
-   .replace(/gli([aeou])/g,"lli$1").replace(/gli\b/g,"lli").replace(/gn/g,"ñ")
-   .replace(/cch/g,"kk").replace(/ch/g,"k").replace(/gh([eièé])/g,"gu$1")
-   .replace(/cci([aou])/g,"tch$1").replace(/cc([eièé])/g,"tch$1").replace(/ci([aou])/g,"ch$1").replace(/c([eièé])/g,"ch$1")
-   .replace(/ggi([aou])/g,"ddy$1").replace(/gg([eièé])/g,"ddy$1").replace(/gi([aou])/g,"dy$1").replace(/g([eièé])/g,"dy$1")
-   .replace(/zz/g,"ts").replace(/z/g,"ts").replace(/qu/g,"ku");
-  return s===w.toLowerCase()?"":s}
+const STR={};"ábito ábiti abitúdine aéreo análisi artícolo áttimo áutobus bonífico cámera cámere crédere chiédere chiúdere conóscere convíncere créscita débole dipéndere dipíngere discútere dódici doménica económico fácile diffícile fármaco fíngere giocáttolo índice indimenticábile mácchina médico módulo métterci número óttimo párlano péssimo píccolo píllola possíbile préndono pérdere prométtere púbblico quattórdici quíndici régola régole rispóndere risólvere sábato scrívere sécolo sédici semáforo simpático síntomo spéndere spettábile statística stómaco súbito succédere távolo teléfono tímido típici típico títolo trédici úndici úmido véndono vívere víncere vógliono zúcchero nápoli raggiúngere aggiúngere éssere préndere cómpili rispéttino dúbito próssima próssimo núvole sciópero farmacía allergía economía ábitano léggere méttere órdine ánimo cómodo".split(" ").forEach(w=>{STR[w.normalize("NFD").replace(/[́]/g,"").normalize("NFC")]=w});
+function pron(w){const low=w.toLowerCase();let s=low.replace(/[a-zàèéìòù]+/g,t=>STR[t]||t);
+  const E="[eièéíì]",A="[aouáóú]";
+  s=s.replace(/(^|[^cg])h/g,"$1").replace(/gu(?=[eièéíì])/g,"gü").replace(/sch/g,"sk").replace(new RegExp("sci("+A+")","g"),"sh$1").replace(new RegExp("sc("+E+")","g"),"sh$1")
+   .replace(new RegExp("gli("+A+"|[eè])","g"),"li$1").replace(/gli\b/g,"li").replace(/gn/g,"ñ")
+   .replace(/cch/g,"kk").replace(/ch/g,"k").replace(new RegExp("gh("+E+")","g"),"gu$1")
+   .replace(/cie/g,"che").replace(/gie/g,"dye")
+   .replace(new RegExp("cci("+A+")","g"),"tch$1").replace(new RegExp("cc("+E+")","g"),"tch$1").replace(new RegExp("ci("+A+")","g"),"ch$1").replace(new RegExp("c("+E+")","g"),"ch$1")
+   .replace(new RegExp("ggi("+A+")","g"),"ddy$1").replace(new RegExp("gg("+E+")","g"),"ddy$1").replace(new RegExp("gi("+A+")","g"),"dy$1").replace(new RegExp("g("+E+")","g"),"dy$1")
+   .replace(/zz/g,"t-ts").replace(/z/g,"ts").replace(/qu/g,"ku")
+   .replace(/([bdfglmnpstv])\1/g,"$1-$1").replace(/kk/g,"k-k");
+  return s===low?"":s}
 const PR6=["io","tu","lui / lei / Lei","noi","voi","loro"];
 const GR=[
 {i:"<p><b>Essere</b> significa ser <b>y</b> estar. Es el verbo más importante: apréndelo de memoria hoy. En italiano casi siempre se omite el pronombre: <i>Sono peruviano</i> ya significa «yo soy peruano».</p><p>Para hablar de usted se usa <b>Lei</b> (con mayúscula) y el verbo en tercera persona: <i>Lei è italiano?</i></p>",
@@ -1420,7 +1424,7 @@ function final(skip){
 function nextF(){
   if(q.k>=q.items.length){const pct=Math.round(q.ok/q.items.length*100);registrar(pct);
     pane().innerHTML=`<div class="card" style="text-align:center"><h2>🏁 Puntaje final: ${q.ok*2}/${q.items.length*2}</h2><p class="mut" style="margin-top:0">${q.ok} de ${q.items.length} respuestas correctas · ${pct}% · se aprueba con ${Math.ceil(q.items.length*0.7)*2} puntos</p>
-    <p>${pct>=70?"¡Bravissimo! Aprobaste el día "+(cur+1)+" 🎉":"Repasa el vocabulario y la conversación, y vuelve a intentarlo."}</p><p class="fb ok" style="display:inline-block;margin:0 0 10px">✅ Tu avance quedó guardado.</p>
+    <p>${pct>=70?"¡Bravissimo! Aprobaste el día "+(cur+1)+" 🎉":"Repasa el vocabulario y la conversación, y vuelve a intentarlo."}</p><p class="fb ok" style="display:inline-block;margin:0 0 10px">✅ Tu avance quedó guardado.</p>${pct>=70?(()=>{const m=motiv();setTimeout(()=>say(m[0]),700);return `<div class="clave v" style="text-align:left;margin:0 0 12px"><small>🏆 Para ti</small><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><div><b>${m[0]}</b><div class="mut" style="font-size:.9rem">${m[1]}</div></div>${spk(m[0])}</div></div>`})():""}
     <div class="row" style="justify-content:center"><button class="btn" onclick="final(true)">Repetir</button>${pct>=70&&cur<ND-1?`<button class="btn p" onclick="openDay(${cur+1})">Día ${cur+2} →</button>`:""}</div></div>`;return}
   const x=q.items[q.k],hd=`<div class="row" style="justify-content:space-between"><span class="mut">Pregunta ${q.k+1}/${q.items.length} · vale 2 puntos</span><span class="mut">Puntos: <b style="color:var(--ink)">${q.ok*2}</b>/${q.items.length*2}</span></div>${x.t==="hard"?`<p class="hard">⭐ Pregunta difícil</p>`:""}`;
   if(x.t==="ord"){window.__lock=false;window.__built=[];window.__pool=shuf(x.it.split(" "));
@@ -1493,6 +1497,20 @@ async function start(){
   if(!GS){const u=LS.get("it30user");if(u){entrar({u,nombre:u,avance:null},null);return}}
   showLogin();
 }
+const MOT=[["Eccellente, {n}! Continua così: il successo dipende dalla disciplina.","¡Excelente, {n}! Sigue así: el éxito depende de la disciplina."],
+["Complimenti, {n}! Passo dopo passo si arriva al successo.","¡Felicitaciones, {n}! Paso a paso se llega al éxito."],
+["Fantastico, {n}! Presto parlerai un'altra lingua.","¡Fantástico, {n}! Pronto hablarás otro idioma."],
+["Ottimo lavoro, {n}! Ogni giorno il tuo obiettivo è più vicino.","¡Muy buen trabajo, {n}! Cada día tu meta está más cerca."],
+["Grande, {n}! La costanza è la chiave del successo.","¡Grande, {n}! La constancia es la clave del éxito."],
+["Perfetto, {n}! Chi va piano va sano e va lontano.","¡Perfecto, {n}! Quien va despacio llega sano y lejos."],
+["Che forza, {n}! Non fermarti adesso.","¡Qué fuerza, {n}! No te detengas ahora."],
+["Complimenti, {n}! Il tuo italiano migliora ogni giorno.","¡Felicitaciones, {n}! Tu italiano mejora cada día."],
+["Eccellente, {n}! Volere è potere.","¡Excelente, {n}! Querer es poder."],
+["Continua così, {n}! Un giorno parlerai italiano in Italia.","¡Sigue así, {n}! Un día hablarás italiano en Italia."],
+["Ottimo, {n}! Il successo è la somma di piccoli sforzi.","¡Muy bien, {n}! El éxito es la suma de pequeños esfuerzos."],
+["Evviva, {n}! La tua disciplina è un esempio.","¡Bravo, {n}! Tu disciplina es un ejemplo."]];
+function motiv(){const n=USER?String(USER.n||USER.u).trim().split(/\s+/)[0]:"";
+  const m=cur===ND-1?["Ce l'hai fatta, {n}! Hai finito il corso. Ora parli italiano!","¡Lo lograste, {n}! Terminaste el curso. ¡Ahora hablas italiano!"]:MOT[cur%MOT.length];return m.map(x=>x.replace("{n}",n))}
 const QK=()=>"it30q_"+(USER?USER.u:""),RETRY=[5,30,60,120,300,600];let syncT=null,syncN=0,syncing=false;
 function qGet(){try{return JSON.parse(LS.get(QK())||"[]")}catch(e){return []}}
 function qSet(a){LS.set(QK(),JSON.stringify(a))}
