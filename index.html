@@ -1529,8 +1529,11 @@ const spClean=t=>String(t).replace(/\b[A-ZÀÈÉÌÒÙ]{3,}\b/g,w=>w.toLowerCase
 function esVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith("es"));const male=/jorge|diego|pablo|juan|carlos|enrique|alvaro|álvaro|raul|raúl|gonzalo|dario|darío|tomas|tomás|andres|andrés|alonso|gerardo|lorenzo|federico|male|hombre|masculin|esd|esf|eee/i;
   const sc=v=>(male.test(v.name)||male.test(v.voiceURI||"")?10:0)+(/natural|online|neural/i.test(v.name)?3:0)+(/google/i.test(v.name)?1:0)+(/es-(US|MX|PE|419|CO|AR)/i.test(v.lang)?1:0);
   const best=vs.sort((a,b)=>sc(b)-sc(a))[0];return best?{v:best,male:sc(best)>=10}:null}catch(e){return null}}
-function sayEs(t){try{const u=new SpeechSynthesisUtterance(spClean(t));u.lang="es-ES";const e=esVoice();if(e){u.voice=e.v;u.lang=e.v.lang}u.rate=1.08;u.pitch=e&&e.male?1:0.72;return u}catch(e){return null}}
-function sayIt(t){const u=new SpeechSynthesisUtterance(spClean(t).replace(/ o /g," ")) ;u.lang="it-IT";let mv=null;try{mv=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith("it")).find(v=>/luca|cosimo|diego|giorgio|paolo|marco|male|uomo|itd|itc/i.test(v.name+" "+(v.voiceURI||"")))}catch(e){}u.voice=mv||voice;u.rate=Math.max(rate,0.95);u.pitch=mv?1:0.75;return u}
+function sayEs(t){try{const u=new SpeechSynthesisUtterance(spClean(t));u.lang="es-ES";const e=esVoice();if(e){u.voice=e.v;u.lang=e.v.lang}u.rate=1.1;u.pitch=e&&e.male?1.12:0.82;return u}catch(e){return null}}
+function sayIt(t){const u=new SpeechSynthesisUtterance(spClean(t).replace(/ o /g," "));u.lang="it-IT";let mv=null;
+  try{mv=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith("it")).find(v=>/luca|cosimo|diego|giorgio|paolo|marco|giuseppe|male|uomo|itd|itc/i.test(v.name+" "+(v.voiceURI||"")))}catch(e){}
+  if(mv){u.voice=mv;u.lang=mv.lang;u.pitch=1.12}else{const e=esVoice();if(e&&e.male){u.voice=e.v;u.lang=e.v.lang;u.pitch=1.12}else{u.voice=voice;u.pitch=0.82}}
+  u.rate=Math.max(rate,0.95);return u}
 function mateoSpeak(parts){try{speechSynthesis.cancel();parts.forEach(([l,t])=>{const u=l==="es"?sayEs(t):sayIt(t);if(u)speechSynthesis.speak(u)})}catch(e){}}
 let MSAY=[];
 function mateoBox(html,parts,btns){MSAY=parts;return `<div class="mateo"><div class="mfig">${MATEO}<b>Mateo</b></div><div class="mbub">${html}<div class="row" style="margin-top:10px;gap:8px">${parts.length?`<button class="btn sm" onclick="mateoSpeak(MSAY)">🔊 Escuchar a Mateo</button>`:""}${btns||""}</div></div></div>`}
