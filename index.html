@@ -1525,8 +1525,12 @@ const MATEO=`<svg viewBox="0 0 120 130" width="100%" height="100%" aria-label="M
 <path d="M60 60q-3 7 0 9" stroke="#d99a76" stroke-width="2.4" fill="none" stroke-linecap="round"/>
 <path d="M60 72c-4-3-10-4-15-2-4 2-6 0-7-3 0 6 5 9 11 8 5-1 8-2 11-3 3 1 6 2 11 3 6 1 11-2 11-8-1 3-3 5-7 3-5-2-11-1-15 2z" fill="#2b1d14"/>
 <path d="M52 79q8 6 16 0" stroke="#a14a3c" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
-function sayEs(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="es-ES";const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith("es"));const sc=v=>(/natural|online|neural/i.test(v.name)?4:0)+(/google/i.test(v.name)?3:0)+(/es-(US|MX|PE|419|CO|AR)/.test(v.lang)?2:0)+(/jorge|diego|pablo|juan|carlos|enrique|alvaro|male|hombre/i.test(v.name)?1:0);const m=vs.sort((a,b)=>sc(b)-sc(a))[0];if(m)u.voice=m;u.rate=1.05;u.pitch=1.15;return u}catch(e){return null}}
-function sayIt(t){const u=new SpeechSynthesisUtterance(t);u.lang="it-IT";if(voice)u.voice=voice;u.rate=Math.max(rate,0.95);u.pitch=1.15;return u}
+const spClean=t=>String(t).replace(/\b[A-ZÀÈÉÌÒÙ]{3,}\b/g,w=>w.toLowerCase()).replace(/\s*\/\s*/g," o ").replace(/\s*\(\s*/g,", ").replace(/[)«»"]/g,"").replace(/[→·]/g,",").replace(/\s+/g," ").trim();
+function esVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith("es"));const male=/jorge|diego|pablo|juan|carlos|enrique|alvaro|álvaro|raul|raúl|gonzalo|dario|darío|tomas|tomás|andres|andrés|alonso|gerardo|lorenzo|federico|male|hombre|masculin|esd|esf|eee/i;
+  const sc=v=>(male.test(v.name)||male.test(v.voiceURI||"")?10:0)+(/natural|online|neural/i.test(v.name)?3:0)+(/google/i.test(v.name)?1:0)+(/es-(US|MX|PE|419|CO|AR)/i.test(v.lang)?1:0);
+  const best=vs.sort((a,b)=>sc(b)-sc(a))[0];return best?{v:best,male:sc(best)>=10}:null}catch(e){return null}}
+function sayEs(t){try{const u=new SpeechSynthesisUtterance(spClean(t));u.lang="es-ES";const e=esVoice();if(e){u.voice=e.v;u.lang=e.v.lang}u.rate=1.08;u.pitch=e&&e.male?1:0.72;return u}catch(e){return null}}
+function sayIt(t){const u=new SpeechSynthesisUtterance(spClean(t).replace(/ o /g," ")) ;u.lang="it-IT";let mv=null;try{mv=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.startsWith("it")).find(v=>/luca|cosimo|diego|giorgio|paolo|marco|male|uomo|itd|itc/i.test(v.name+" "+(v.voiceURI||"")))}catch(e){}u.voice=mv||voice;u.rate=Math.max(rate,0.95);u.pitch=mv?1:0.75;return u}
 function mateoSpeak(parts){try{speechSynthesis.cancel();parts.forEach(([l,t])=>{const u=l==="es"?sayEs(t):sayIt(t);if(u)speechSynthesis.speak(u)})}catch(e){}}
 let MSAY=[];
 function mateoBox(html,parts,btns){MSAY=parts;return `<div class="mateo"><div class="mfig">${MATEO}<b>Mateo</b></div><div class="mbub">${html}<div class="row" style="margin-top:10px;gap:8px">${parts.length?`<button class="btn sm" onclick="mateoSpeak(MSAY)">🔊 Escuchar a Mateo</button>`:""}${btns||""}</div></div></div>`}
@@ -1536,9 +1540,10 @@ const nm1=()=>USER?String(USER.n||USER.u).trim().split(/\s+/)[0]:"";
 function mateoHello(){const n=nm1();mateoModal(`<p style="margin:0 0 6px"><b>¡Hola, hola, ${n}! Soy Mateo</b>, tu amigo y profesor de italiano. 😄👋</p><p style="margin:0 0 6px">Te acompañaré al inicio y al final de cada clase. Hoy empezamos desde cero: paso a paso vas a hablar italiano.</p><p class="it" style="margin:0"><b>Benvenuto al corso di italiano, ${n}!</b></p>`,
   [["es",`¡Hola, hola, ${n}! ¡Qué alegría conocerte! Soy Mateo, tu amigo y profesor de italiano. Vamos a aprender juntos, paso a paso y divirtiéndonos.`],["it",`Benvenuto al corso di italiano, ${n}!`]],"¡Empezar! →")}
 let MSEEN={};
+function mixParts(t){return String(t).split(/\b([A-ZÀÈÉÌÒÙ]{3,})\b/).map((x,k)=>k%2?["it",x.toLowerCase()]:["es",x]).filter(x=>x[1].trim())}
 function mateoDay(i){if(MSEEN[i])return;MSEEN[i]=1;const n=nm1(),d=D[i];
   mateoModal(`<p style="margin:0 0 6px"><b>¡Hola de nuevo, ${n}! 😄 Hoy toca el día ${i+1}: ${d.t}.</b></p><p style="margin:0 0 6px">📘 En gramática verás <b>${G[i].t}</b>.</p><p style="margin:0 0 6px">🔤 El verbo del día es <b class="it">${d.v[0]}</b> (${d.v[1]}).</p><p style="margin:0" class="mut">Al final te espero en el ejercicio final. ¡Tú puedes!</p>`,
-  [["es",`¡Hola de nuevo, ${n}! ¡Qué bueno verte! Hoy, en el día ${i+1}, toca: ${d.t}. Vamos a ver ${G[i].t.replace(/[()]/g,"")}, y nuestro verbo del día es`],["it",d.v[0]],["es",`que significa ${d.v[1].replace(/[()]/g,"")}. ¡Vamos, que tú puedes!`]])}
+  [["es",`¡Hola de nuevo, ${n}! ¡Qué bueno verte! Hoy, en el día ${i+1}, toca: ${d.t}. Vamos a ver`],...mixParts(G[i].t),["es","y nuestro verbo del día es"],["it",d.v[0]],["es",`que significa ${d.v[1]}. ¡Vamos, que tú puedes!`]])}
 function mateoEnd(){const n=nm1(),f=D[cur].f.slice(0,3),m=motiv(),last=cur>=ND-1;
   const html=`<p style="margin:0 0 8px"><b>¡Bravo, ${n}! ¡Lo hiciste genial! 🎉</b> Aprobaste el día ${cur+1}. Repasemos juntos 3 frases de hoy:</p>${f.map(([it,es])=>`<div class="w" style="margin:6px 0"><div><div class="it">${it}</div><div class="es">${es}</div></div><span>${spk(it)}</span></div>`).join("")}
   <p style="margin:10px 0 4px"><b class="it">${m[0]}</b></p><p class="mut" style="margin:0;font-size:.9rem">${m[1]}</p>${last?"":`<p style="margin:8px 0 0">¡Te espero en el <b>día ${cur+2}</b>! Ciao, ciao! 👋</p>`}`;
