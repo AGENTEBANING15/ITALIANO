@@ -1285,7 +1285,8 @@ function wscore(heard,target){const H=wds(heard),T=wds(target);if(!T.length||!H.
   return T.filter(t=>H.some(h=>wsim(h,t)>=0.75)).length/T.length}
 function cmpHTML(heard,target){const H=wds(heard),ws=target.split(/\s+/).filter(w=>norm(w));let n=0;
   const ch=ws.map(w=>{const ok=wds(w).every(p=>H.some(h=>wsim(h,p)>=0.75));if(ok)n++;return `<span class="chip ${ok?"ok":"bad"}">${w.replace(/[.,!?;:¿¡]/g,"")} ${ok?"✓":"✗"}</span>`}).join("");
-  return `<div class="wres"><small>TU PRONUNCIACIÓN, PALABRA POR PALABRA · ${n} de ${ws.length} bien</small><div class="chips">${ch}</div><p class="mut" style="font-size:.85rem;margin:4px 0">Te escuché: «${heard}»${n<ws.length?` · Debió decirse: <b>${target}</b> ${spk(target)}`:""}</p></div>`}
+  return `<div class="wres"><div class="chips">${ch}</div>${n<ws.length?`<p class="mut" style="font-size:.85rem;margin:4px 0">Debió decirse: <b>${target}</b> ${spk(target)}</p>`:""}</div>`}
+function chipsOnly(heard,target){const H=wds(heard);return `<div class="chips" style="justify-content:flex-start;margin:4px 0 0">${target.split(/\s+/).filter(w=>norm(w)).map(w=>{const ok=wds(w).every(p=>H.some(h=>wsim(h,p)>=0.75));return `<span class="chip ${ok?"ok":"bad"}">${w.replace(/[.,!?;:¿¡]/g,"")}</span>`}).join("")}</div>`}
 function micMsg(t,c){const s=sec("ms");if(s)s.innerHTML=t?`<p class="fb ${c||"mut"}" style="text-align:center">${t}</p>`:""}
 const micIdle=()=>"🎤 Toca y habla · 0 de "+(MIC?wds(MIC.target).length:0);
 function micSet(st,txt){const b=sec("mb");if(!b)return;b.className="micb"+(st?" "+st:"");b.innerHTML=st==="on"?`<span class="fl" id="mfl"></span><span class="tx"><span class="wv"><i></i><i></i><i></i><i></i></span> <span id="mtx">${txt}</span></span>`:txt}
@@ -1394,8 +1395,8 @@ function rpStep(){const c=D[cur].c,t=sec("rpt");if(!RP||!t)return;const tok=RP.t
     setTimeout(go,2500+it.length*120);return}
   t.innerHTML=`<div class="bb turn"><small>🎤 TU TURNO · quieres decir «${es}»</small><div class="rd">${it}</div><div class="mut" style="font-size:.8rem">Léela en voz alta ${spk(it)}</div></div><div id="rmic2"></div><div id="ract2" class="row" style="justify-content:center;margin-top:8px"><button class="btn sm" onclick="rpSkip()">Saltar →</button></div>`;
   micUI("rmic2",it,(ok,hd,cmp)=>{if(!RP||RP.tok!==tok)return;
-    if(ok){RP.ok++;delErr("R",it);bubble("Tú ✓",cmp,"me ok");RP.k++;setTimeout(rpStep,1200)}
-    else{addErr("R",it,es,"se entendió «"+hd+"»");sec("ms").innerHTML=cmp;
+    if(ok){RP.ok++;delErr("R",it);bubble("Tú ✓",chipsOnly(hd,it),"me ok");RP.k++;setTimeout(rpStep,1200)}
+    else{addErr("R",it,es,"se entendió «"+hd+"»");sec("ms").innerHTML=chipsOnly(hd,it);
       sec("ract2").innerHTML=`<button class="btn sm" onclick="micStart()">↺ Intentar otra vez</button><button class="btn sm" onclick="rpSkip()">Seguir →</button>`}},"¡Te toca! Habla ahora");
 }
 function rpShow(){const [it]=D[cur].c[RP.k],s=sec("ms");if(s){s.className="fb mut";s.innerHTML="Respuesta: <b>"+it+"</b>"}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it);rpVoice(u,false);speechSynthesis.speak(u)}catch(e){}}
