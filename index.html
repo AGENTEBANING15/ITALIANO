@@ -142,6 +142,9 @@ body.dark .mbub,body.dark .espx{border-color:var(--line)}
 .gu{display:flex;gap:12px;align-items:flex-start;margin:8px 0}.gi{min-width:44px;height:44px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.3rem}
 .guiab{width:100%;justify-content:center;margin:4px 0 12px;font-weight:700}
 .orl{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}.orl.on{border-color:var(--verde);box-shadow:0 0 0 2px var(--verde) inset}.orl .it{font-weight:600}
+p,li,.sub{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:6 3 3;word-spacing:-.02em}
+.pr,.ej,b,i,code{hyphens:none;-webkit-hyphens:none}
+[style*="text-align:center"] p,[style*="text-align:center"] .mut,.modal p,.chips,.row,.btn,.tab{text-align:center}
 </style>
 </head>
 <body>
@@ -1319,6 +1322,8 @@ const ORAL=[
 [["Da bambino vivevo vicino al mare e ogni giorno giocavo in spiaggia.","De niño vivía cerca del mar y cada día jugaba en la playa."],["Penso che imparare l'italiano sia stata un'ottima decisione.","Pienso que aprender italiano ha sido una excelente decisión."],["Avrei dovuto cominciare molto prima.","Debí haber empezado mucho antes."],["L'anno prossimo andrò in Italia e parlerò solo italiano!","¡El próximo año iré a Italia y hablaré solo italiano!"]]
 ];
 
+const ORKEEP=/^(chimbote|machu|picchu|pérez|cusco|lima|inca)$/i;
+function orPron(t){return t.split(/(\s+)/).map(w=>{const c=w.replace(/[.,!?;:¿¡]/g,"");return /^\s*$/.test(w)?" ":ORKEEP.test(c)?w.toLowerCase():(pron(w)||w.toLowerCase())}).join("")}
 function orMic(i){const x=ORAL[cur][i];document.querySelectorAll(".orl").forEach((e,k)=>e.classList.toggle("on",k===i));const b=sec("orb");b.hidden=false;b.innerHTML=`<p class="mut" style="text-align:center;margin:0 0 6px">Di: <b>${x[0]}</b></p><div id="orm"></div><div id="orr"></div>`;micUI("orm",x[0],(ok,h,html)=>{sec("orr").innerHTML=html});b.scrollIntoView({block:"center",behavior:"smooth"})}
 function practica(){
   const e=E[cur];
@@ -1326,7 +1331,7 @@ function practica(){
   ${e.p.map(([qq,a],i)=>{const sp=a.startsWith("~"),ans=sp?a.slice(1):a;return `<details class="w" style="display:block;margin:8px 0"><summary style="cursor:pointer;font-weight:500">${i+1}. ${qq}</summary>
    <div class="row" style="margin-top:8px;color:var(--verde);font-weight:600">${sp?"":spk(ans)} ${ans}</div></details>`}).join("")}</div>
   <div class="card" style="background:#fbe5e2;border-color:#f3c9c4"><h2>🎙️ Parla! — Tarea oral</h2><p style="line-height:1.6;margin:0">${e.t}</p>
-  ${ORAL[cur]?`<div class="orx"><p style="margin:12px 0 6px"><b>📝 Ejemplo para practicar</b> <span class="mut" style="font-size:.85rem">· escucha, repite y toca 🎤</span></p>${ORAL[cur].map(([it,es],i)=>`<div class="orl"><div style="flex:1"><div class="it">${it}</div><div class="mut" style="font-size:.85rem">${es}</div></div><span class="row" style="flex-wrap:nowrap;gap:4px">${spk(it)}${spkS(it)}<button class="btn sm" onclick="orMic(${i})" title="Practicar">🎤</button></span></div>`).join("")}<div id="orb" class="card" style="margin:8px 0 0" hidden></div><p class="mut" style="font-size:.85rem;margin:8px 0 0">Ahora cámbialo con tus propios datos y dilo completo.</p></div>`:""}
+  ${ORAL[cur]?`<div class="orx"><p style="margin:12px 0 6px"><b>📝 Ejemplo para practicar</b> <span class="mut" style="font-size:.85rem">· escucha, repite y toca 🎤</span></p>${ORAL[cur].map(([it,es],i)=>`<div class="orl"><div style="flex:1"><div class="it">${it}</div><div class="pr" style="font-size:.85rem;margin:2px 0">[${orPron(it)}]</div><div class="mut" style="font-size:.85rem">${es}</div></div><span class="row" style="flex-wrap:nowrap;gap:4px">${spk(it)}${spkS(it)}<button class="btn sm" onclick="orMic(${i})" title="Practicar">🎤</button></span></div>`).join("")}<div id="orb" class="card" style="margin:8px 0 0" hidden></div><p class="mut" style="font-size:.85rem;margin:8px 0 0">Ahora cámbialo con tus propios datos y dilo completo.</p></div>`:""}
   <p class="mut" style="margin-bottom:0">Consejo: grábate con el celular y escúchate al final del día.</p></div>`;
 }
 
@@ -1525,8 +1530,7 @@ function conversacion(){
   rpIntro();
 }
 function rpIntro(){const r=sec("rp");if(!r)return;
-  r.innerHTML=`<h2>🎭 Juego de roles</h2><p style="margin:0">Se abre la conversación: la otra persona habla y, en tu turno, <b>tú hablas con el 🎤</b> para que la conversación siga.</p>
-  <p class="hint">Ejemplo: A dice «Ciao! Come stai?» → tú tocas 🎤 y dices <span class="ej">Bene, grazie. E tu?</span></p>
+  r.innerHTML=`<h2>🎭 Juego de roles</h2>
   <div class="row" style="margin-top:10px"><button class="btn g" onclick="rpStart('B')">▶ Empezar: yo soy B</button><button class="btn" onclick="rpStart('A')">Yo soy A</button></div>`}
 function rpStart(me){RP={me,k:0,ok:0,bad:0,tok:Date.now()};const r=sec("rp");
   r.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>🎭 Tú eres ${me}</b><button class="btn sm" onclick="RP=null;try{speechSynthesis.cancel()}catch(e){};rpIntro()">Salir</button></div>
